@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYST_469_Final_Prototype</title>
+<meta name="claude:search" content="An interactive mobile app prototype for controlling a self-driving vehicle. A user sets a destination and route, plays audio, adjusts climate and volume, locks doors and opens the trunk, and handles errors and key backup. Dark, phone-sized interface.">
+<style>
+:root{--bg:#0f1115;--card:#181b22;--stroke:#2a2e37;--text:#f2f3f5;--sub:#9aa1ad;--accent:#3e6ae1;--good:#3fc686;--bad:#ef4444;--warn:#e9a23b;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#07080a;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.device{width:375px;height:812px;margin:24px auto;border-radius:36px;border:1px solid var(--stroke);overflow:hidden;position:relative;background:var(--bg);display:flex;flex-direction:column}
+@media (max-width:420px){.device{width:100%;height:100%;margin:0;border:none;border-radius:0}}
+#app{flex:1;overflow-y:auto;padding:0 24px 24px}
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px;min-height:44px}
+.brand{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;letter-spacing:.14em}
+.link{background:none;border:0;color:var(--sub);font-size:14px;cursor:pointer;padding:6px 0}
+h1{font-size:26px;margin:8px 0 16px;font-weight:700;text-wrap:balance}
+h2{font-size:16px;margin:0 0 8px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--stroke);border-radius:16px;padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sub{color:var(--sub);font-size:13px;margin:4px 0 0}
+.good{color:var(--good)} .bad{color:var(--bad)} .warn{color:var(--warn)}
+.btn{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--stroke);background:var(--card);color:var(--text);font-size:16px;font-weight:600;cursor:pointer;margin-bottom:10px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{width:auto;min-height:38px;padding:0 14px;font-size:14px;margin:0;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.start-card{min-height:76px;text-align:left;padding:14px 16px;margin:0;cursor:pointer;background:var(--card);border:1px solid var(--stroke);border-radius:16px;color:var(--text)}
+.start-card b{display:block;font-size:16px;margin-bottom:4px}
+.start-card span{color:var(--sub);font-size:12px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.chip{min-height:44px;border-radius:12px;border:1px solid var(--stroke);background:var(--card);color:var(--text);font-size:14px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.banner{border-left:4px solid var(--accent)}
+.banner.err{border-left-color:var(--bad)} .banner.ok{border-left-color:var(--good)} .banner.warnb{border-left-color:var(--warn)}
+.list button{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--stroke);border-radius:14px;padding:14px 16px;margin-bottom:10px;color:var(--text);cursor:pointer;font-size:15px}
+.list button small{display:block;color:var(--sub);font-size:12px;margin-top:3px}
+.list button.on{border-color:var(--accent)}
+.tabs{display:flex;background:var(--card);border:1px solid var(--stroke);border-radius:12px;padding:3px;margin:8px 0 0}
+.tabs button{flex:1;border:0;background:transparent;color:var(--sub);padding:10px 6px;border-radius:9px;cursor:pointer;font-size:14px}
+.tabs button.on{background:var(--accent);color:#fff;font-weight:600}
+.art{width:100%;max-width:260px;aspect-ratio:1;margin:4px auto 14px;border-radius:20px;background:linear-gradient(135deg,#3e6ae1,#8b3fb8)}
+.ttl{font-size:22px;font-weight:700;margin:0}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:26px;margin:16px 0 6px}
+.ctrl button{background:none;border:0;color:var(--text);cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.ctrl button.on{color:var(--accent)}
+.ctrl .play{width:72px;height:72px;background:var(--text);color:#0f1115}
+.ctrl button:focus-visible,.tabs button:focus-visible,.chip:focus-visible,.btn:focus-visible,.list button:focus-visible{outline:2px solid #8fb0ff;outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0}
+.heat{height:10px;border-radius:5px;background:#2a2e37;overflow:hidden;margin:8px 0 2px}
+.heat div{height:100%;width:50%;border-radius:5px;transition:background .2s}
+.big{font-size:44px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.bars{display:flex;gap:6px;margin-top:8px}
+.bars span{flex:1;height:10px;border-radius:3px;background:#2a2e37}
+.bars span.on{background:var(--accent)}
+.status{font-weight:600}
+.doors-row{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--stroke);padding:14px 0;color:var(--text);font-size:15px;cursor:pointer;text-align:left}
+.doors-row:last-child{border-bottom:0}
+.pin{display:flex;justify-content:center;gap:16px;margin:14px 0}
+.pin span{width:16px;height:16px;border-radius:50%;background:#3a3f4b}
+.pin span.on{background:var(--accent)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.keypad button{min-height:60px;border-radius:14px;border:1px solid var(--stroke);background:var(--card);color:var(--text);font-size:22px;cursor:pointer}
+.keypad button:disabled{opacity:.4}
+.toast{position:absolute;left:24px;right:24px;bottom:24px;background:#2a2e37;border-radius:12px;padding:12px 16px;font-size:14px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.toast.show{display:block}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:24px}
+.overlay.show{display:flex}
+.dialog{background:var(--card);border:1px solid var(--stroke);border-radius:20px;padding:20px;width:100%}
+.dialog h2{font-size:18px}
+.dialog .btn:last-child{margin-bottom:0}
+.note{font-size:12px;color:var(--sub);margin-top:10px}
+.hdr-small{font-size:13px;color:var(--sub);margin:0 0 6px}
+label.chk{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub);cursor:pointer}
+.start{display:flex;flex-direction:column;min-height:100%}
+.start h1{margin-top:12px;margin-bottom:8px}
+.center{text-align:center}
+.car{display:flex;justify-content:center;margin:8px 0 4px}
+.start-grid{margin-top:28px}
+</style>
+</head>
+<body>
+<div class="device" id="device">
+  <div id="app"></div>
+  <div class="overlay" id="overlay"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+const ICON={
+  play:'<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
+  pause:'<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></svg>',
+  next:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6h2v12h-2z" fill="currentColor"/></svg>',
+  prev:'<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zM18 6v12l-8.5-6z" fill="currentColor"/></svg>',
+  repeat:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" fill="currentColor"/></svg>'
+};
+const CAR='<svg viewBox="0 0 300 140" width="260" aria-hidden="true"><rect x="40" y="70" width="220" height="45" rx="22" fill="#2a2e37"/><path d="M85 70L115 28H190L220 70Z" fill="#232731"/><path d="M100 66L122 36H150V66ZM158 66V36H186L206 66Z" fill="#4a5160"/><circle cx="92" cy="118" r="22" fill="#0a0b0d"/><circle cx="212" cy="118" r="22" fill="#0a0b0d"/><circle cx="92" cy="118" r="8" fill="#4a5160"/><circle cx="212" cy="118" r="8" fill="#4a5160"/></svg>';
+const DESTS=["123 HCI Road, Scienceville, MD","500 Tech Way, Scienceville, MD","14 Oak Ave, Scienceville, MD"];
+const ROUTES={"Fastest":{min:42,mi:18},"Shortest":{min:48,mi:15},"Avoid tolls":{min:51,mi:19},"Avoid traffic":{min:55,mi:21}};
+const S={
+  screen:"start", hist:[], dest:DESTS[0], routeOpt:"Fastest", trip:null,
+  rerouteFlow:false, pendingDest:null, rerouteConfirm:false, prevDest:null, rerouteDone:false,
+  audio:{source:"Bluetooth",playing:true,volume:60,track:3,repeat:false,btDrop:false,station:0,stations:["101.5 FM","98.7 FM","105.1 FM"]},
+  climate:{live:{driver:71,passenger:68,fan:3},committed:{driver:71,passenger:68,fan:3},simFail:false,error:false},
+  doors:{locked:true,passengerOpen:false,trunkOpen:false,lockError:false,confirmTrunk:false},
+  seats:{on:true,driver:50,passenger:50},
+  keys:{pin:"",tries:0,lockedOut:false,error:""},
+  toastTimer:null, trunkTimer:null
+};
+const app=document.getElementById("app"), overlay=document.getElementById("overlay"), toastEl=document.getElementById("toast");
+const $=(s,r=document)=>r.querySelector(s);
+const esc=(t)=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const heatColor=(v)=>{const t=Math.max(0,Math.min(1,(v-60)/20));return "hsl("+(215+145*t)+",85%,62%)";};
+const heatPct=(v)=>Math.max(0,Math.min(100,(v-60)/20*100))+"%";
+function etaText(min){const d=new Date(Date.now()+min*60000);return d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add("show");clearTimeout(S.toastTimer);S.toastTimer=setTimeout(()=>toastEl.classList.remove("show"),3000);}
+function go(screen){S.hist.push(S.screen);S.screen=screen;render(true);}
+function home(){S.hist=[];S.screen="start";S.rerouteFlow=false;render(true);}
+function header(title){return '<div class="top"><button class="link" data-act="home">‹ Home</button><span class="brand">TESLA</span></div><h1>'+title+'</h1>';}
+
+const screens={
+start(){return '<div class="top"><span class="brand">TESLA</span></div><div class="start"><h1 class="center">Your vehicle</h1><div class="car">'+CAR+'</div><p class="sub center">Model: 3000</p><div class="grid2 start-grid">'+
+  '<button class="start-card" data-act="nav" data-to="dest"><b>Set destination</b><span>Route and ETA</span></button>'+
+  '<button class="start-card" data-act="nav" data-to="audio"><b>Audio</b><span>Music and volume</span></button>'+
+  '<button class="start-card" data-act="nav" data-to="climate"><b>Climate</b><span>Temperature and fan</span></button>'+
+  '<button class="start-card" data-act="nav" data-to="doors"><b>Seats &amp; storage</b><span>Doors and trunk</span></button></div></div>';},
+
+dest(){const q=(document.getElementById("destInput")||{value:""}).value||"";
+  return header(S.rerouteFlow?"Change destination":"Set destination")+
+  '<label class="hdr-small" for="destInput">Address or place</label><input id="destInput" class="card" style="width:100%;color:var(--text);font-size:16px;margin-bottom:12px" placeholder="Enter an address or place name" autocomplete="off" data-input="dest" value="'+esc(q)+'">'+
+  '<div id="destList" class="list"></div>';},
+
+route(){const o=ROUTES[S.routeOpt];
+  return header("Route preview")+'<p class="sub" style="margin-top:-10px">To '+esc(S.dest)+'</p>'+
+  '<div class="card" style="padding:10px"><svg viewBox="0 0 327 200" width="100%" aria-hidden="true"><rect width="327" height="200" rx="12" fill="#1f232c"/><path d="M40 150 H160 V60 H290" fill="none" stroke="#3e6ae1" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="150" r="9" fill="#3fc686"/><circle cx="290" cy="60" r="9" fill="#ef4444"/></svg></div>'+
+  '<div class="chips" role="group" aria-label="Route options">'+Object.keys(ROUTES).map(k=>'<button class="chip'+(k===S.routeOpt?' on':'')+'" data-act="routeOpt" data-opt="'+k+'" aria-pressed="'+(k===S.routeOpt)+'">'+k+'</button>').join("")+'</div>'+
+  '<div class="card"><div class="row"><div><div style="font-size:20px;font-weight:700">ETA '+etaText(o.min)+'</div><div class="sub">'+o.min+' min · '+o.mi+' mi · '+S.routeOpt+'</div></div></div><p class="good" style="margin:10px 0 0;font-size:13px">Battery 74%: enough to arrive</p></div>'+
+  '<button class="btn primary" data-act="startTrip">Start trip</button><button class="btn" data-act="home">Dismiss</button>';},
+
+trip(){const o=ROUTES[S.routeOpt];const d=S.trip?S.trip.dest:S.dest;
+  return header("Trip in progress")+'<p class="sub" style="margin-top:-10px">Route: '+esc(S.routeOpt)+'</p>'+
+  '<div class="card" style="padding:10px"><svg viewBox="0 0 327 160" width="100%" aria-hidden="true"><rect width="327" height="160" rx="12" fill="#1f232c"/><path d="M40 120 H160 V50 H290" fill="none" stroke="#3e6ae1" stroke-width="6" stroke-linecap="round"/><circle cx="40" cy="120" r="9" fill="#3fc686"/><circle cx="290" cy="50" r="9" fill="#ef4444"/></svg></div>'+
+  (S.rerouteDone?'<div class="card banner ok"><div class="row"><div><b>Route updated</b><div class="sub">Now heading to '+esc(d)+'</div></div><button class="btn sm" data-act="undoReroute">Undo reroute</button></div></div>':'')+
+  '<div class="card"><div style="font-weight:600">Heading to '+esc(d)+'</div><div class="sub">ETA '+etaText(o.min)+' · '+o.min+' min</div><div class="sub good">Battery 73%</div></div>'+
+  '<button class="btn primary" data-act="changeDest">Change destination</button><button class="btn" data-act="home">End trip</button>';},
+
+audio(){const a=S.audio;const title=a.source==="CD"?"Disc 1, Track "+a.track:a.source==="Radio"?a.stations[a.station]:"Track "+a.track;
+  const sub=a.source==="Radio"?"Radio":a.source==="CD"?"CD":"Phone (Bluetooth)";
+  return header("Now playing")+
+  (a.btDrop?'<div class="card banner warnb"><b>Bluetooth disconnected</b><div class="sub">Playing from radio. Reconnect when ready.</div><button class="btn sm" style="margin-top:10px" data-act="btReconnect">Reconnect Bluetooth</button></div>':'')+
+  '<div class="art" role="img" aria-label="Album art"></div>'+
+  '<p class="ttl">'+esc(title)+'</p><p class="sub">'+esc(sub)+'</p>'+
+  '<div class="card" style="margin-top:14px"><div class="row"><span>Volume</span><span id="volVal" style="font-weight:700;font-variant-numeric:tabular-nums">'+a.volume+'</span></div><input type="range" min="0" max="100" step="1" value="'+a.volume+'" aria-label="Volume" data-input="volume"></div>'+
+  '<div class="ctrl"><button aria-label="Previous track" data-act="prev">'+ICON.prev+'</button><button class="play" aria-label="'+(a.playing?"Pause":"Play")+'" data-act="play">'+(a.playing?ICON.pause:ICON.play)+'</button><button aria-label="Next track" data-act="next">'+ICON.next+'</button></div>'+
+  (a.source==="Radio"?'<div class="list" style="margin-top:8px">'+a.stations.map((s,i)=>'<button class="'+(i===a.station?"on":"")+'" data-act="station" data-i="'+i+'">'+s+(i===a.station?'<small>Now playing</small>':'')+'</button>').join("")+'</div>':'')+
+  '<div class="tabs" role="group" aria-label="Source">'+["Bluetooth","Radio","CD"].map(s=>'<button class="'+(a.source===s?"on":"")+'" data-act="source" data-src="'+s+'" aria-pressed="'+(a.source===s)+'">'+s+'</button>').join("")+'</div>'+
+  (!a.btDrop&&a.source==="Bluetooth"?'<p class="note"><button class="link" data-act="btDrop" style="padding:0;text-decoration:underline">Simulate: phone disconnects</button></p>':'');},
+
+climate(){const c=S.climate.live;
+  const card=(key,label,v)=>'<div class="card"><div class="sub">'+label+'</div><div class="big" data-bind="'+key+'Val" style="color:'+heatColor(v)+'">'+v+'°</div><div class="heat" aria-hidden="true"><div data-heat="'+key+'" style="width:'+heatPct(v)+';background:'+heatColor(v)+'"></div></div><input type="range" min="60" max="80" step="1" value="'+v+'" aria-label="'+label+' temperature" data-input="'+key+'"></div>';
+  return header("Climate")+
+  (S.climate.error?'<div class="card banner err"><b>Could not change temperature</b><div class="sub">Vehicle did not respond. Your new settings are not applied yet.</div><div class="row" style="margin-top:12px"><button class="btn primary sm" data-act="applyClimate">Try again</button><button class="btn sm" data-act="dismissClimate">Dismiss</button></div></div>':'')+
+  '<div class="grid2">'+card("driver","Driver",c.driver)+card("passenger","Passenger",c.passenger)+'</div>'+
+  '<div class="card"><div class="row"><span class="sub">Fan speed</span><span class="big" style="font-size:26px" data-bind="fanVal">'+c.fan+'</span></div><div class="bars" data-bind="fanBars">'+[1,2,3,4,5].map(i=>'<span class="'+(i<=c.fan?"on":"")+'"></span>').join("")+'</div><input type="range" min="1" max="5" step="1" value="'+c.fan+'" aria-label="Fan speed" data-input="fan"></div>'+
+  '<div class="card"><div class="sub">Cabin now</div><div class="big" style="font-size:26px" data-bind="cabinAvg">'+Math.round((c.driver+c.passenger)/2)+'°</div></div>'+
+  '<button class="btn primary" data-act="applyClimate">Apply</button>'+
+  '<label class="chk"><input type="checkbox" data-input="simFail" '+(S.climate.simFail?"checked":"")+'> Simulate: next change fails</label>';},
+
+doors(){const d=S.doors;
+  return header("Doors &amp; trunk")+
+  (d.lockError?'<div class="card banner err"><b>Could not lock the vehicle</b><div class="sub">Passenger door is open. Close it, then try again.</div><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn primary sm" data-act="closePassenger">Close passenger door</button><button class="btn sm" data-act="lock">Try again</button><button class="btn sm" data-act="dismissLock">Dismiss</button></div></div>':'')+
+  '<div class="card" style="padding:4px 16px"><div class="doors-row" style="cursor:default"><span>Driver door</span><span class="status '+(d.locked?"good":"warn")+'">'+(d.locked?"Locked":"Unlocked")+'</span></div>'+
+  '<div class="doors-row" style="cursor:default"><span>Passenger door</span><span class="status '+(d.locked?"good":"warn")+'">'+(d.locked?"Locked":"Unlocked")+'</span></div>'+
+  '<div class="doors-row" style="cursor:default"><span>Trunk</span><span class="status '+(d.trunkOpen?"warn":"good")+'">'+(d.trunkOpen?"Open":"Closed")+'</span></div></div>'+
+  '<div class="grid2"><button class="btn" data-act="lock">Lock</button><button class="btn" data-act="unlock">Unlock</button></div>'+
+  (!d.locked?'<div class="card banner warnb"><span>Doors are unlocked</span></div>':'')+
+  (d.trunkOpen?'<div class="card banner"><div style="font-weight:600">Trunk open</div><div class="sub">Closes automatically when no one is nearby.</div><button class="btn" style="margin:12px 0 0" data-act="closeTrunk">Close trunk</button></div>':'<button class="btn primary" data-act="openTrunk">Open trunk</button>')+
+  '<div class="card" style="margin-top:4px"><div class="row"><span style="font-weight:600">Seat controls</span><label class="chk"><input type="checkbox" data-input="seatsOn" '+(S.seats.on?"checked":"")+'> On</label></div>'+
+  (S.seats.on?'<div class="sub" style="margin-top:10px">Driver seat <span data-bind="seatDriverVal">'+S.seats.driver+'</span></div><input type="range" min="0" max="100" value="'+S.seats.driver+'" aria-label="Driver seat position" data-input="seatDriver"><div class="sub">Passenger seat <span data-bind="seatPassengerVal">'+S.seats.passenger+'</span></div><input type="range" min="0" max="100" value="'+S.seats.passenger+'" aria-label="Passenger seat position" data-input="seatPassenger">':'<p class="sub">Seat settings are off.</p>')+'</div>'+
+  '<p class="note"><button class="link" data-act="togglePassenger" style="padding:0;text-decoration:underline">'+(d.passengerOpen?"Simulate: close passenger door":"Simulate: passenger door left open")+'</button></p>'+'<p class="note"><button class="link" data-act="nav" data-to="keys" style="padding:0;color:var(--accent)">Keys &amp; backup →</button></p>';},
+
+keys(){return header("Keys &amp; backup")+
+  '<div class="card"><h2>Physical key</h2><p class="sub">Use the key card if your phone is unavailable.</p><p class="good" style="font-size:13px;margin:10px 0 12px">Key card ready</p><button class="btn" style="margin-bottom:0" data-act="keyUnlock">Unlock with key</button></div>'+
+  '<div class="card"><h2>Phone lost or stolen?</h2><p class="sub">Confirm your identity to keep control of the vehicle.</p><button class="btn primary" style="margin:12px 0 0" data-act="nav" data-to="reauth">Re-authenticate</button></div>';},
+
+reauth(){const k=S.keys;const dots=[0,1,2,3].map(i=>'<span class="'+(i<k.pin.length?"on":"")+'"></span>').join("");
+  return header("Re-authenticate")+
+  '<div class="card banner err"><b>Phone reported lost or stolen</b><div class="sub">Controls stay locked until your identity is verified.</div></div>'+
+  '<div class="card" style="text-align:center"><h2>Enter your PIN</h2><div class="pin" aria-label="PIN entry, '+k.pin.length+' of 4 digits">'+dots+'</div><p class="'+(k.error?"bad":"sub")+'" style="min-height:20px;margin:0;font-size:13px" role="alert">'+esc(k.lockedOut?"Too many attempts. Use the physical key card.":k.error)+'</p></div>'+
+  '<div class="keypad">'+[1,2,3,4,5,6,7,8,9].map(n=>'<button data-act="digit" data-d="'+n+'" '+(k.lockedOut?"disabled":"")+'>'+n+'</button>').join("")+'<span></span><button data-act="digit" data-d="0" '+(k.lockedOut?"disabled":"")+'>0</button><button data-act="pinDel" aria-label="Delete" '+(k.lockedOut?"disabled":"")+'>⌫</button></div>'+
+  '<p class="note">For this prototype, the PIN is 1234.</p>';},
+};
+function renderDestList(){const input=document.getElementById("destInput");const list=document.getElementById("destList");if(!input||!list)return;
+  const q=input.value.trim().toLowerCase();
+  const pick=(d)=>'<button data-act="pickDest" data-dest="'+esc(d)+'">'+esc(d)+'</button>';
+  if(!q){list.innerHTML=DESTS.map(pick).join("");return;}
+  const hits=DESTS.filter(d=>d.toLowerCase().includes(q));
+  if(hits.length){list.innerHTML=hits.map(pick).join("");return;}
+  const tokens=q.split(/\s+/).filter(t=>t.length>=3);
+  const sug=DESTS.filter(d=>tokens.some(t=>d.toLowerCase().includes(t)));
+  list.innerHTML='<div class="card banner warnb"><b>No exact match found</b><div class="sub">'+(sug.length?'Did you mean one of these?':'Try a street name or city.')+'</div></div>'+sug.map(pick).join("");
+}
+function renderOverlay(){
+  let html="";
+  if(S.screen==="trip"&&S.pendingDest&&S.rerouteConfirm){html='<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rrTitle"><h2 id="rrTitle">Reroute to '+esc(S.pendingDest)+'?</h2><p class="sub">Your current route will change. Confirm before the vehicle reroutes.</p><div style="margin-top:14px"><button class="btn primary" data-act="confirmReroute">Confirm reroute</button><button class="btn" data-act="keepRoute">Keep current route</button></div></div>';}
+  if(S.screen==="doors"&&S.doors.confirmTrunk){html='<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ttTitle"><h2 id="ttTitle">Open the trunk?</h2><p class="sub">The vehicle is parked and no one is near the trunk.</p><div style="margin-top:14px"><button class="btn primary" data-act="confirmTrunk">Confirm open</button><button class="btn" data-act="cancelTrunk">Cancel</button></div></div>';}
+  overlay.innerHTML=html;overlay.classList.toggle("show",!!html);
+}
+function render(resetScroll){
+  if(S.screen!=="dest"&&S.screen!=="route"&&S.screen!=="trip"){}
+  app.innerHTML=screens[S.screen]();
+  if(S.screen==="dest"){renderDestList();}
+  if(resetScroll)app.scrollTop=0;
+  renderOverlay();
+}
+function paintTemp(key,v){S.climate.live[key]=v;setBind(key+"Val",v+"°");const el=document.querySelector('[data-bind="'+key+'Val"]');if(el)el.style.color=heatColor(v);const h=document.querySelector('[data-heat="'+key+'"]');if(h){h.style.width=heatPct(v);h.style.background=heatColor(v);}const L=S.climate.live;setBind("cabinAvg",Math.round((L.driver+L.passenger)/2)+"°");}
+function setBind(key,text){const el=document.querySelector('[data-bind="'+key+'"]');if(el)el.textContent=text;}
+function pinCheck(){const k=S.keys;if(k.pin.length<4)return;
+  if(k.pin==="1234"){k.pin="";k.tries=0;k.error="";S.doors.locked=true;toast("Identity verified. Controls restored.");home();}
+  else{k.tries++;k.pin="";if(k.tries>=3){k.lockedOut=true;k.error="";}else{k.error="Wrong PIN. "+(3-k.tries)+" tries left.";}render();}
+}
+function startTrunkTimer(){clearTimeout(S.trunkTimer);S.trunkTimer=setTimeout(()=>{if(S.doors.trunkOpen){S.doors.trunkOpen=false;toast("Trunk closed automatically. No one was near it.");if(S.screen==="doors")render();}},15000);}
+function lockDoors(){if(S.doors.passengerOpen){S.doors.lockError=true;render();return;}S.doors.locked=true;S.doors.lockError=false;toast("Doors locked.");render();}
+
+const actions={
+  nav:(d)=>go(d.to),
+  home:()=>home(),
+  pickDest:(d)=>{ if(S.rerouteFlow){S.pendingDest=d.dest;S.rerouteConfirm=true;S.screen="trip";render(true);} else {S.dest=d.dest;go("route");} },
+  routeOpt:(d)=>{S.routeOpt=d.opt;render();},
+  startTrip:()=>{S.trip={dest:S.dest};S.rerouteDone=false;S.hist=[];S.screen="trip";render(true);},
+  changeDest:()=>{S.rerouteFlow=true;go("dest");},
+  confirmReroute:()=>{S.prevDest=S.trip.dest;S.trip.dest=S.pendingDest;S.rerouteDone=true;S.pendingDest=null;S.rerouteConfirm=false;S.rerouteFlow=false;toast("Route updated.");render();},
+  keepRoute:()=>{S.pendingDest=null;S.rerouteConfirm=false;S.rerouteFlow=false;render();},
+  undoReroute:()=>{S.trip.dest=S.prevDest;S.rerouteDone=false;toast("Reroute undone. Original route restored.");render();},
+  source:(d)=>{S.audio.source=d.src;if(d.src==="Bluetooth")S.audio.btDrop=false;render();},
+  play:()=>{S.audio.playing=!S.audio.playing;render();},
+  next:()=>{if(S.audio.track<12)S.audio.track++;render();},
+  prev:()=>{if(S.audio.track>1)S.audio.track--;render();},
+  repeat:()=>{S.audio.repeat=!S.audio.repeat;render();},
+  station:(d)=>{S.audio.station=+d.i;render();},
+  btDrop:()=>{S.audio.btDrop=true;S.audio.source="Radio";toast("Bluetooth disconnected. Playing from radio.");render();},
+  btReconnect:()=>{S.audio.btDrop=false;S.audio.source="Bluetooth";toast("Bluetooth reconnected.");render();},
+  applyClimate:()=>{const c=S.climate;if(c.simFail){c.simFail=false;c.error=true;render();}else{c.committed={...c.live};c.error=false;toast("Climate updated.");render();}},
+  dismissClimate:()=>{S.climate.error=false;render();},
+  lock:()=>lockDoors(),
+  unlock:()=>{S.doors.locked=false;S.doors.lockError=false;toast("Doors unlocked.");render();},
+  togglePassenger:()=>{S.doors.passengerOpen=!S.doors.passengerOpen;render();},
+  closePassenger:()=>{S.doors.passengerOpen=false;S.doors.lockError=false;toast("Passenger door closed. Try locking again.");render();},
+  dismissLock:()=>{S.doors.lockError=false;render();},
+  openTrunk:()=>{S.doors.confirmTrunk=true;render();},
+  confirmTrunk:()=>{S.doors.confirmTrunk=false;S.doors.trunkOpen=true;startTrunkTimer();toast("Trunk opening.");render();},
+  cancelTrunk:()=>{S.doors.confirmTrunk=false;render();},
+  closeTrunk:()=>{clearTimeout(S.trunkTimer);S.doors.trunkOpen=false;toast("Trunk closed.");render();},
+  keyUnlock:()=>{S.doors.locked=false;toast("Doors unlocked with key card.");render();},
+  digit:(d)=>{const k=S.keys;if(k.lockedOut||k.pin.length>=4)return;k.pin+=d.d;k.error="";render();pinCheck();},
+  pinDel:()=>{S.keys.pin=S.keys.pin.slice(0,-1);render();}
+};
+document.addEventListener("click",(e)=>{const el=e.target.closest("[data-act]");if(!el)return;const fn=actions[el.dataset.act];if(fn)fn(el.dataset);});
+document.addEventListener("input",(e)=>{const el=e.target.closest("[data-input]");if(!el)return;const id=el.dataset.input;const v=el.value;
+  if(id==="dest"){renderDestList();return;}
+  if(id==="volume"){S.audio.volume=+v;setBind("volVal",v);return;}
+  if(id==="driver"){paintTemp("driver",+v);return;}
+  if(id==="passenger"){paintTemp("passenger",+v);return;}
+  if(id==="fan"){S.climate.live.fan=+v;setBind("fanVal",v);const bars=document.querySelectorAll('[data-bind="fanBars"] span');bars.forEach((b,i)=>b.classList.toggle("on",i<+v));return;}
+  if(id==="seatDriver"){S.seats.driver=+v;setBind("seatDriverVal",v);return;}
+  if(id==="seatPassenger"){S.seats.passenger=+v;setBind("seatPassengerVal",v);return;}
+});
+document.addEventListener("change",(e)=>{const el=e.target.closest("[data-input]");if(!el)return;
+  if(el.dataset.input==="simFail"){S.climate.simFail=el.checked;}
+  if(el.dataset.input==="seatsOn"){S.seats.on=el.checked;render();}
+});
+render(true);
+</script>
+</body>
+</html>
